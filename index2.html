@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Para Ti 💙</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+
+
+
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Dancing Script', cursive;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        .bubble {
+            position: absolute;
+            bottom: -100px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: rise 10s infinite ease-in;
+        }
+
+        @keyframes rise {
+            0% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-110vh);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            display: none;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Dancing Script', cursive;
+        }
+
+        #yesBtn,
+        #noBtn {
+            background-color: white;
+            border: 2px solid transparent;
+            padding: 12px 30px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        #yesBtn {
+            color: #4CAF50;
+            border-color: #4CAF50;
+        }
+
+        #noBtn {
+            color: #f44336;
+            border-color: #f44336;
+        }
+
+        #yesBtn:hover {
+            background-color: #4CAF50;
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        #noBtn:hover {
+            background-color: #f44336;
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .images {
+            display: none;
+            margin-top: 20px;
+            justify-content: center;
+            gap: 250px;
+        }
+
+        .images img {
+            width: 140px;
+            transition: transform 2s;
+        }
+
+        .move-left {
+            transform: translateX(125px);
+        }
+
+        .move-right {
+            transform: translateX(-125px);
+        }
+
+        #extraImage img {
+            margin-top: 20px;
+            width: 250px;
+            max-width: 80%;
+            transition: all 0.5s ease;
+        }
+
+        #img4 {
+            margin-top: 20px;
+            width: 170px;
+        }
+
+        #startScreen {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        #startBtn {
+            font-size: 60px;
+            padding: 30px 40px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            background-color: #ff4081;
+            color: white;
+            transition: transform 0.3s, box-shadow 0.3s;
+            font-family: 'Dancing Script', cursive;
+        }
+
+        #startBtn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px pink;
+        }
+
+        h1,
+        h2,
+        h3,
+        button {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        @media screen and (max-width: 600px) {
+
+            h1,
+            h2,
+            h3 {
+                font-size: 5vw;
+            }
+
+            button#yesBtn,
+            button#noBtn {
+                font-size: 18px;
+                padding: 10px 25px;
+            }
+
+            .images img {
+                width: 100px;
+            }
+
+            #extraImage img,
+            #img4 {
+                width: 140px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- AUDIO -->
+    <audio id="audio"></audio>
+
+    <div id="startScreen">
+        <button id="startBtn">💙</button>
+    </div>
+
+    <div class="container">
+        <h1 id="question">¿Quieres ser mi San Valentín? ❤️</h1>
+        <button id="yesBtn">Sí</button>
+        <button id="noBtn">No</button>
+        <div id="response"></div>
+        <div class="images" id="images">
+            <img id="img1" src="https://i.postimg.cc/pdPQY42d/L1.png">
+            <img id="img2" src="https://i.postimg.cc/cJd7M2s4/L2.png">
+        </div>
+        <div id="finalText"></div>
+        <div id="extraImage"></div>
+    </div>
+
+    <script>
+        const audio = document.getElementById("audio");
+        const song1 = "https://files.catbox.moe/zcs4bz.mp3";
+        const song2 = "https://files.catbox.moe/vvlbq2.mp3";
+        const song3 = "https://files.catbox.moe/diccl8.mp3";
+        let currentSong = null;
+
+        // burbujas
+        for (let i = 0; i < 20; i++) {
+            let bubble = document.createElement("div");
+            bubble.className = "bubble";
+            bubble.style.left = Math.random() * 100 + "vw";
+            bubble.style.animationDuration = (5 + Math.random() * 5) + "s";
+            document.body.appendChild(bubble);
+        }
+
+        function changeSong(song) {
+            if (currentSong === song) return;
+            audio.pause();
+            audio.currentTime = 0;
+            audio.src = song;
+            audio.loop = true; // ahora todas las canciones se repiten
+            audio.play().catch(() => { console.log("iOS bloqueó la reproducción de audio."); });
+            currentSong = song;
+        }
+
+        function startApp() {
+            document.querySelector(".container").style.display = "block";
+            document.getElementById("startScreen").style.display = "none";
+            changeSong(song1);
+        }
+
+        function sayYes() {
+            changeSong(song2);
+            document.getElementById("question").style.display = "none";
+            document.getElementById("yesBtn").style.display = "none";
+            document.getElementById("noBtn").style.display = "none";
+            document.getElementById("extraImage").innerHTML = "";
+            document.getElementById("response").innerHTML = "<h2>Sabía que dirías que sí 💙</h2>";
+            let images = document.getElementById("images");
+            images.style.display = "flex";
+            setTimeout(() => {
+                document.getElementById("img1").classList.add("move-left");
+                document.getElementById("img2").classList.add("move-right");
+            }, 200);
+            document.getElementById("finalText").innerHTML = "<h3>No se aceptan cambios jejeje</h3>";
+        }
+
+        function sayNo() {
+            changeSong(song3);
+            document.getElementById("question").innerText = "No puedes escoger eso";
+            document.getElementById("extraImage").innerHTML = "<img src='https://i.postimg.cc/VkqBtmcb/L3.jpg'>";
+            let btn = document.getElementById("noBtn");
+            let btnWidth = btn.offsetWidth;
+            let btnHeight = btn.offsetHeight;
+            let maxX = window.innerWidth - btnWidth;
+            let maxY = window.innerHeight - btnHeight;
+            let randomX = Math.floor(Math.random() * maxX);
+            let randomY = Math.floor(Math.random() * maxY);
+            btn.style.position = "fixed";
+            btn.style.left = randomX + "px";
+            btn.style.top = randomY + "px";
+        }
+
+        // eventos táctiles y clic
+        const startBtn = document.getElementById("startBtn");
+        startBtn.addEventListener("click", startApp);
+        startBtn.addEventListener("touchend", startApp);
+
+        document.getElementById("yesBtn").addEventListener("click", sayYes);
+        document.getElementById("yesBtn").addEventListener("touchend", sayYes);
+
+        document.getElementById("noBtn").addEventListener("click", sayNo);
+        document.getElementById("noBtn").addEventListener("touchend", sayNo);
+    </script>
+
+</body>
+
+</html>
